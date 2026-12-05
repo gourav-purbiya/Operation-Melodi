@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Highway Rescue: 3-Wave Showdown</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="cabinet">
+  <div class="cabinet-frame">
+    <canvas id="game" width="1280" height="720"></canvas>
+    <button id="titleViewBtn" type="button" class="retro-btn title-view-btn mode-3d" title="Switch 2D / 3D Camera View (V)">🎥 VIEW: 3D</button>
+
+    <!-- Polished Modern Obsidian & Ornate Gold Action-RPG Top HUD -->
+    <header id="hudBar" class="hud-bar hidden" aria-hidden="true">
+      <!-- Left: Mody Medallion + Animated HP & Shield Bars -->
+      <div class="hud-panel hud-left">
+        <div class="medallion-wrap hero-ring">
+          <canvas id="hudHeroPortrait" class="medallion-canvas" width="64" height="64"></canvas>
+        </div>
+        <div class="hud-bars">
+          <div class="hud-top-row">
+            <span class="hud-label">MODY HP</span>
+            <span id="hudHpText" class="hud-val">100/100</span>
+          </div>
+          <div class="bar-track hp-track">
+            <div id="hudHpFill" class="bar-fill hp-fill" style="width: 100%"></div>
+          </div>
+          <div class="hud-sub-row">
+            <div id="hudShieldPips" class="shield-pips">
+              <span class="shield-pip"></span>
+              <span class="shield-pip"></span>
+            </div>
+            <span id="hudBuffBadge" class="buff-badge hidden">3X CANNON 8.0s</span>
+            <span id="hudDizzyBadge" class="dizzy-badge hidden">DIZZY!</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center: Wave Badge + Progress + Wave 3 Multi-Segment Boss Bar -->
+      <div class="hud-center-col">
+        <div class="hud-panel hud-center">
+          <div class="wave-badge-row">
+            <span id="hudWaveLabel" class="wave-title">WAVE 1 / 3</span>
+            <span id="hudPhaseTag" class="phase-tag">HIGHWAY AMBUSH</span>
+          </div>
+          <div class="bar-track wave-track">
+            <div id="hudWaveFill" class="bar-fill wave-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div id="hudBossPanel" class="hud-panel hud-boss hidden">
+          <div class="boss-row">
+            <span class="boss-name">BOSS: RAHOOL</span>
+            <span id="hudBossPhase" class="boss-phase">PHASE 1/3</span>
+          </div>
+          <div class="bar-track boss-track">
+            <div id="hudBossFill" class="bar-fill boss-fill" style="width: 100%"></div>
+            <span class="boss-seg seg-1"></span>
+            <span class="boss-seg seg-2"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Score + Combo Counter + Glowing Special Gauge -->
+      <div class="hud-panel hud-right">
+        <div class="score-col">
+          <div class="hud-top-row">
+            <span class="hud-label">SCORE</span>
+            <span id="hudComboBadge" class="combo-badge hidden">x2</span>
+          </div>
+          <div id="hudScoreText" class="hud-score">000000</div>
+          <div class="special-row">
+            <span id="hudSpecialLabel" class="special-label">MEGA BLAST</span>
+            <div class="bar-track special-track">
+              <div id="hudSpecialFill" class="bar-fill special-fill" style="width: 50%"></div>
+            </div>
+          </div>
+        </div>
+        <div id="hudSpecialIcon" class="special-medallion" title="Trigger Mega Blast (Shift / E)">
+          <span>⚡</span>
+          <small>E</small>
+        </div>
+      </div>
+    </header>
+
+    <!-- Obsidian & Gold Pause & Audio Test Overlay -->
+    <section id="pauseOverlay" class="retro-overlay hidden" aria-label="Pause Menu">
+      <div class="parchment-card">
+        <div class="card-eyebrow">HIGHWAY RESCUE // STANDBY</div>
+        <h2 class="card-heading">MISSION PAUSED</h2>
+
+        <div class="volume-row">
+          <div class="volume-label-row">
+            <span>MASTER VOLUME</span>
+            <span id="volumePct">85%</span>
+          </div>
+          <input id="volumeSlider" class="volume-slider" type="range" min="0" max="100" value="85" aria-label="Master Volume">
+        </div>
+
+        <div class="card-actions">
+          <button id="testAudioBtn" type="button" class="retro-btn">🎵 TEST AUDIO</button>
+          <button id="pauseMuteBtn" type="button" class="retro-btn">MUTE: OFF</button>
+          <button id="resumeBtn" type="button" class="retro-btn active">▶ RESUME</button>
+          <button id="restartBtn" type="button" class="retro-btn">↻ RESTART</button>
+        </div>
+
+        <div id="pauseStatus" class="card-status">P / ESC: Resume • T: Test Audio</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Arcade Control Dock -->
+  <div class="arcade-dock">
+    <div class="dock-group">
+      <button id="serialBtn" type="button" class="retro-btn" title="Connect single ESP32 + MPU6050 over Web Serial (115200 baud)">🔌 ESP32</button>
+      <span id="serialBadge" class="serial-badge">ESP32 Offline</span>
+    </div>
+
+    <div class="dock-group">
+      <button id="pauseBtn" type="button" class="retro-btn hidden" title="Pause (P / Esc)">⏸ PAUSE</button>
+      <button id="viewBtn" type="button" class="retro-btn mode-3d" title="Switch 2D / 3D Camera View (V)">🎥 VIEW: 3D</button>
+      <button id="muteBtn" type="button" class="retro-btn" title="Toggle Mute (M)">🔊 SFX</button>
+      <button id="gyroBtn" type="button" class="retro-btn" title="Toggle Mobile Gyro (G)">📱 GYRO</button>
+    </div>
+  </div>
+</div>
+
+<script defer src="graphics.js"></script>
+<script defer src="audio.js"></script>
+<script defer src="game.js"></script>
+
+</body>
+</html>
